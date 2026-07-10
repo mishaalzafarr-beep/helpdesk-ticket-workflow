@@ -1,0 +1,61 @@
+{
+  "name": "helpdesk-ticket-workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "helpdesk-ticket",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "929395c6-0bf5-4cda-8266-d0e4f29aa5cf",
+      "name": "Webhook",
+      "webhookId": "c9e8dd3f-ca00-47cd-8ebf-9e0d97c22630"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get request data from the Webhook node\nconst request = $input.first().json;\n\n// Access custom headers – n8n lower-cases header names\nconst headers = request.headers;\nconst eventType = headers['x-webhook-event'] || 'unknown';\n\n// Check for the signature header\nconst signature = headers['x-webhook-signature'];\n\nif (!signature) {\n    console.log('WARNING: X-Webhook-Signature header is missing');\n}\n\n// Parse the body and extract the ticket ID\nconst body = request.body;\n\nlet ticketId = null;\n\nif (body && body.ticket && body.ticket.id) {\n    ticketId = body.ticket.id;\n} else {\n    console.log('ERROR: Ticket ID not found in payload');\n}\n\n// Return the enriched output\nreturn [\n    {\n        json: {\n            eventType,\n            ticketId,\n            hasSignature: !!signature\n        }\n    }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "82b28487-b944-4d6d-9a3e-081b12267539",
+      "name": "Code in JavaScript"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "93c8619d-66ba-483e-af3e-363894983a83",
+  "meta": {
+    "instanceId": "7650c515ff4985a2d6d0452ed0a261de84bf451f697af51a3038ce2d412e4771"
+  },
+  "nodeGroups": [],
+  "id": "9jeNPIUxYES60b1U",
+  "tags": []
+}
